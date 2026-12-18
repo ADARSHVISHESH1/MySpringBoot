@@ -24,5 +24,5 @@ public class Employee {
 	public void setPlace(String place) {
 		this.place = place;
 	}
-	
 }
+
