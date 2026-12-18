@@ -14,19 +14,52 @@ public class MyDemo {
 	@Autowired
 	EmployeeRepo repo;
 
-	@RequestMapping("/get")
-	public ModelAndView get(@RequestParam(required = false) String value) {
+	@RequestMapping("/getemp")
+	public ModelAndView getEmp(
+			@RequestParam(required = false) String type,
+			@RequestParam(required = false) String value,
+			@RequestParam(required = false) String end) {
 		ModelAndView mv = new ModelAndView("getemp");
-		if (value != null && !value.trim().isEmpty()) {
-			value = value.trim();
-			Employee emp;
-			if (value.matches("\\d+")) {
-				emp = repo.findById(Integer.parseInt(value)).orElse(new Employee());
-			} else {
-				List<Employee> list = repo.findByName(value);
-				emp = list.isEmpty() ? new Employee() : list.get(0);
+		List<Employee> list = null;
+
+		if (type != null) {
+			switch (type) {
+				case "all":
+					list = repo.findAll();
+					break;
+				case "id":
+					if (value != null && value.matches("\\d+")) {
+						Employee e = repo.findById(Integer.parseInt(value)).orElse(null);
+						list = e == null ? List.of() : List.of(e);
+					}
+					break;
+				case "name":
+					if (value != null && !value.trim().isEmpty()) {
+						list = repo.findByName(value.trim());
+					}
+					break;
+				case "gt":
+					if (value != null && value.matches("\\d+")) {
+						list = repo.findByIdGreaterThan(Integer.parseInt(value));
+					}
+					break;
+				case "lt":
+					if (value != null && value.matches("\\d+")) {
+						list = repo.findByIdLessThan(Integer.parseInt(value));
+					}
+					break;
+				case "between":
+					if (value != null && end != null && value.matches("\\d+") && end.matches("\\d+")) {
+						list = repo.findByIdBetween(Integer.parseInt(value), Integer.parseInt(end));
+					}
+					break;
+				case "like":
+					if (value != null && !value.trim().isEmpty()) {
+						list = repo.findByNameContaining(value.trim());
+					}
+					break;
 			}
-			mv.addObject("emp", emp);
+			mv.addObject("emps", list);
 		}
 		return mv;
 	}
